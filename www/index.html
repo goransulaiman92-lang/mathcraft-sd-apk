@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathCraft SD - Petualangan Matematika Anak</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Press Start 2P (Pixel) & Nunito (Mudah dibaca anak) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --mc-grass: #5b8c3e;
+      --mc-grass-dark: #3f6629;
+      --mc-dirt: #6d4c2f;
+      --mc-dirt-dark: #4b331e;
+      --mc-stone: #7a7a7a;
+      --mc-stone-dark: #4e4e4e;
+      --mc-diamond: #4deeea;
+      --mc-gold: #ffd700;
+      --mc-obsidian: #18141e;
+      --mc-panel: #2b2433;
+      --mc-red: #e74c3c;
+      --mc-emerald: #2ecc71;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background-color: #1b2816;
+      color: #f8fafc;
+      overflow-x: hidden;
+      max-width: 100vw;
+      min-height: 100vh;
+    }
+
+    html {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.45;
+    }
+
+    /* Pixelated Background Patterns per Biome */
+    .bg-biome-title {
+      background:
+        linear-gradient(180deg, #4f94d4 0%, #87ceeb 52%, #5b8c3e 52%, #4a7531 58%, #6d4c2f 58%, #4b331e 100%);
+      background-attachment: fixed;
+    }
+    .bg-biome-1 { background: linear-gradient(180deg, #5da9e9 0%, #8bd3dd 55%, #5b8c3e 55%, #3f6629 100%); }
+    .bg-biome-2 { background: linear-gradient(180deg, #2f5233 0%, #3d6b35 55%, #4a3520 55%, #2d1f12 100%); }
+    .bg-biome-3 { background: linear-gradient(180deg, #e09f3e 0%, #f4c95d 55%, #c9974b 55%, #8c6239 100%); }
+    .bg-biome-4 { background: linear-gradient(180deg, #2f3136 0%, #484b52 55%, #1e1f22 55%, #111214 100%); }
+    .bg-biome-5 { background: linear-gradient(180deg, #98c1d9 0%, #e0fbfc 55%, #6c91bf 55%, #3d5a80 100%); }
+    .bg-biome-6 { background: linear-gradient(180deg, #2d1115 0%, #5c1916 52%, #18141e 52%, #0e0b12 100%); }
+
+    /* Decorative Pixel Grid Overlay */
+    .pixel-grid {
+      background-image:
+        linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* 3D Minecraft Block Button */
+    .mc-btn {
+      position: relative;
+      border: 4px solid #121212;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -5px 0 rgba(0, 0, 0, 0.35),
+        0 5px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, filter 0.1s ease;
+      cursor: pointer;
+    }
+    .mc-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    .mc-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+        0 2px 0 rgba(0, 0, 0, 0.45);
+    }
+    .mc-btn:disabled {
+      filter: grayscale(0.85) brightness(0.7);
+      cursor: not-allowed;
+    }
+
+    /* 3D Minecraft Card Panel */
+    .mc-card {
+      border: 4px solid #121212;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -5px 0 rgba(0, 0, 0, 0.35),
+        0 8px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .mc-panel-light {
+      background-color: #f3efe6;
+      color: #1f1b18;
+      border: 4px solid #2b241d;
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -5px 0 rgba(0, 0, 0, 0.12),
+        0 8px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .mc-text-shadow {
+      text-shadow: 3px 3px 0 #121212;
+    }
+    .mc-text-shadow-sm {
+      text-shadow: 2px 2px 0 #121212;
+    }
+
+    /* Animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.4s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes scoreFloatUp {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(-50%, -75px) scale(1.3); opacity: 0; }
+    }
+    .score-popup {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      animation: scoreFloatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(360deg); opacity: 0; }
+    }
+    .pixel-confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #121212;
+      z-index: 9998;
+      pointer-events: none;
+      animation: confettiFall 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+  </style>
+</head>
+<body class="bg-biome-title pixel-grid flex flex-col min-h-screen">
+
+  <!-- TOP HUD / NAVBAR -->
+  <header class="w-full px-3 py-2 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2 bg-[#18141e]/90 border-b-4 border-[#0e0b12] sticky top-0 z-40">
+    <!-- Left: Logo & Home Button -->
+    <button onclick="goHome()" class="flex items-center gap-2 hover:opacity-90 transition cursor-pointer">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 bg-[#5b8c3e] border-4 border-[#121212] relative overflow-hidden shrink-0 shadow">
+        <div class="absolute bottom-0 left-0 right-0 h-5 bg-[#6d4c2f] border-t-4 border-[#3f6629]"></div>
+        <div class="absolute top-1 left-1 w-2 h-2 bg-[#82b862]"></div>
+      </div>
+      <span class="font-pixel text-[11px] sm:text-sm text-[#ffd700] mc-text-shadow-sm">MathCraft SD</span>
+    </button>
+
+    <!-- Center/Right: Stats & Utility Buttons -->
+    <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <!-- Total Score Badge -->
+      <div class="flex items-center gap-1.5 bg-[#2b2433] border-2 border-[#121212] px-2.5 py-1 rounded">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 16 16">
+          <rect x="4" y="2" width="8" height="12" fill="#ffd700" stroke="#121212" stroke-width="1"/>
+          <rect x="2" y="4" width="12" height="8" fill="#ffd700" stroke="#121212" stroke-width="1"/>
+          <rect x="5" y="4" width="3" height="3" fill="#fff59d"/>
+        </svg>
+        <span id="hud-total-score" class="font-pixel text-[10px] sm:text-xs text-[#ffd700]">0</span>
+      </div>
+
+      <!-- Total Diamonds / Stars Badge -->
+      <div class="flex items-center gap-1.5 bg-[#2b2433] border-2 border-[#121212] px-2.5 py-1 rounded">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 16 16">
+          <polygon points="8,1 14,6 8,15 2,6" fill="#4deeea" stroke="#121212" stroke-width="1.2"/>
+          <polygon points="8,3 11,6 8,10 5,6" fill="#b8fffd"/>
+        </svg>
+        <span id="hud-total-diamonds" class="font-pixel text-[10px] sm:text-xs text-[#4deeea]">0/180</span>
+      </div>
+
+      <!-- Language Toggle (ID / EN) -->
+      <button id="btn-lang" onclick="toggleLanguage()" title="Switch Language / Ganti Bahasa" class="mc-btn bg-[#2980b9] text-white px-2.5 py-1.5 rounded font-pixel text-[9px] sm:text-[10px] flex items-center gap-1">
+        <span id="lang-label">🇮🇩 ID | 🇬🇧 EN</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" onclick="toggleSound()" title="Suara Efek / Sound Effects" class="mc-btn bg-[#7a7a7a] text-white px-2.5 py-1.5 rounded text-xs font-bold flex items-center gap-1">
+        <span id="sound-icon">🔊</span>
+      </button>
+
+      <!-- Teacher Mode / Unlock All -->
+      <button id="btn-teacher" onclick="toggleTeacherMode()" title="Mode Guru / Teacher Mode" class="mc-btn bg-[#5b3d8a] text-white px-2.5 py-1.5 rounded font-pixel text-[9px] sm:text-[10px]">
+        <span id="teacher-label">🔓 Guru</span>
+      </button>
+
+      <!-- Online Leaderboard Button -->
+      <button id="btn-leaderboard" onclick="openLeaderboard()" title="Papan Peringkat Online / Online Leaderboard" class="mc-btn bg-[#d48c28] text-white px-2.5 py-1.5 rounded font-pixel text-[9px] sm:text-[10px]">
+        🏆 Rank
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 flex flex-col justify-center">
+
+    <!-- 1. TITLE SCREEN -->
+    <section id="screen-title" class="flex flex-col items-center justify-center text-center py-6 sm:py-10 animate-pop">
+      <!-- Floating Pixel Pickaxe & Blocks Icon -->
+      <div class="flex items-center gap-4 mb-5 animate-float">
+        <svg class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-[0_6px_0_rgba(0,0,0,0.4)]" viewBox="0 0 16 16">
+          <rect x="2" y="2" width="12" height="12" fill="#6d4c2f" stroke="#121212" stroke-width="1.2"/>
+          <rect x="2" y="2" width="12" height="5" fill="#5b8c3e" stroke="#121212" stroke-width="1"/>
+          <rect x="4" y="9" width="2" height="2" fill="#8b6543"/>
+          <rect x="9" y="11" width="3" height="2" fill="#4b331e"/>
+        </svg>
+        <svg class="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_6px_0_rgba(0,0,0,0.4)]" viewBox="0 0 16 16">
+          <polygon points="8,1 15,6 8,15 1,6" fill="#4deeea" stroke="#121212" stroke-width="1.2"/>
+          <polygon points="8,3 12,6 8,11 4,6" fill="#c7ffff"/>
+        </svg>
+      </div>
+      <p id="title-subtitle" class="bg-[#18141e]/85 border-4 border-[#121212] px-4 py-2.5 rounded-lg text-sm sm:text-lg font-extrabold text-[#f8fafc] w-full max-w-xl mb-5 shadow-lg break-words">
+        Petualangan Matematika & Bahasa Inggris Kelas 1 – 6 SD!<br/>
+        <span class="text-[#4deeea]">Taklukkan Soal Pelajaran SD & Tantangan Olimpiade!</span>
+      </p>
+
+      <!-- Subject Selector -->
+      <div class="flex flex-wrap gap-3 mb-5 w-full max-w-md justify-center">
+        <button id="btn-subj-math" onclick="selectSubject('math')" class="mc-btn bg-[#5b8c3e] text-white font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-lg flex-1 min-w-[140px]">
+          🧮 MATEMATIKA
+        </button>
+        <button id="btn-subj-english" onclick="selectSubject('english')" class="mc-btn bg-[#4e4e4e] text-white font-pixel text-[10px] sm:text-xs px-4 py-3 rounded-lg flex-1 min-w-[140px]">
+          📘 B. INGGRIS
+        </button>
+      </div>
+
+      <!-- Player Name Input -->
+      <div class="w-full max-w-md mb-4">
+        <label id="label-player-name" for="player-name-input" class="block font-pixel text-[10px] text-[#ffd700] mc-text-shadow-sm mb-2">
+          NAMA PEMAIN
+        </label>
+        <input id="player-name-input" type="text" maxlength="20" placeholder="Steve / Alex..."
+          oninput="setPlayerName(this.value)"
+          class="w-full px-4 py-3 rounded-lg border-4 border-[#121212] bg-[#f3efe6] text-[#1f1b18] font-black text-center text-base shadow focus:outline-none focus:ring-4 focus:ring-[#4deeea]" />
+      </div>
+
+      <!-- Big Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
+        <button id="btn-start" onclick="openWorldSelect()" class="mc-btn bg-[#d48c28] hover:bg-[#e59a32] text-white font-pixel text-xs sm:text-sm px-7 py-5 rounded-lg w-full">
+          ▶ MULAI PETUALANGAN
+        </button>
+      </div>
+
+      <!-- Summary Stats Box -->
+      <div class="grid grid-cols-3 gap-3 mt-8 w-full max-w-md">
+        <div class="mc-card bg-[#2b2433]/95 p-3 rounded-lg">
+          <div id="stat-label-grades" class="text-[10px] font-pixel text-[#94a3b8] mb-1">KELAS</div>
+          <div class="font-pixel text-sm sm:text-base text-[#5b8c3e]">1 - 6</div>
+        </div>
+        <div class="mc-card bg-[#2b2433]/95 p-3 rounded-lg">
+          <div id="stat-label-questions" class="text-[10px] font-pixel text-[#94a3b8] mb-1">SOAL</div>
+          <div class="font-pixel text-sm sm:text-base text-[#ffd700]">300</div>
+        </div>
+        <div class="mc-card bg-[#2b2433]/95 p-3 rounded-lg">
+          <div id="stat-label-score" class="text-[10px] font-pixel text-[#94a3b8] mb-1">SKOR</div>
+          <div id="title-best-score" class="font-pixel text-sm sm:text-base text-[#4deeea]">0</div>
+        </div>
+      </div>
+
+      <button id="btn-reset" onclick="confirmResetProgress()" class="mt-6 text-xs text-white/80 hover:text-white underline font-bold cursor-pointer bg-[#18141e]/60 px-3 py-1 rounded">
+        Reset Progres Permainan
+      </button>
+    </section>
+
+    <!-- 2. WORLD SELECT SCREEN (KELAS 1 - 6 SD) -->
+    <section id="screen-worlds" class="hidden flex-col py-3 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="worlds-heading" class="font-pixel text-base sm:text-xl text-[#ffd700] mc-text-shadow">PILIH DUNIA (KELAS)</h2>
+          <p id="worlds-subheading" class="text-xs sm:text-sm font-bold text-white/90 mc-text-shadow-sm mt-1">
+            Selesaikan babak dengan minimal 4/5 benar untuk membuka babak berikutnya!
+          </p>
+        </div>
+        <button id="btn-back-home" onclick="goHome()" class="mc-btn bg-[#7a7a7a] text-white font-pixel text-[10px] px-4 py-2.5 rounded">
+          ← KEMBALI
+        </button>
+      </div>
+
+      <div id="world-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 3. STAGE SELECT SCREEN (LEVEL 1 - 5 PER KELAS) -->
+    <section id="screen-stages" class="hidden flex-col py-3 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="stage-world-title" class="font-pixel text-base sm:text-xl text-[#ffd700] mc-text-shadow">KELAS 1 SD</h2>
+          <p id="stage-world-desc" class="text-xs sm:text-sm font-bold text-white/90 mc-text-shadow-sm mt-1">Bioma Padang Rumput (Plains)</p>
+        </div>
+        <button id="btn-back-worlds" onclick="openWorldSelect()" class="mc-btn bg-[#7a7a7a] text-white font-pixel text-[10px] px-4 py-2.5 rounded">
+          ← PILIH KELAS
+        </button>
+      </div>
+
+      <div id="stage-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 4. QUIZ ARENA SCREEN -->
+    <section id="screen-quiz" class="hidden flex-col py-2 animate-pop">
+      <!-- Top Quiz Status Bar -->
+      <div class="mc-card bg-[#18141e]/95 p-3 sm:p-4 rounded-xl mb-4 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Stage Label & Hearts -->
+        <div class="flex flex-col gap-1.5">
+          <div id="quiz-badge" class="font-pixel text-[10px] sm:text-xs text-[#4deeea]">KELAS 1 • LEVEL 1</div>
+          <div class="flex items-center gap-1" id="quiz-hearts" aria-label="Nyawa">
+            <!-- Hearts rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Center: Progress Bar -->
+        <div class="flex-1 min-w-[140px] max-w-xs">
+          <div class="flex justify-between text-[10px] font-pixel mb-1 text-white/90">
+            <span id="quiz-progress-text">SOAL 1 / 5</span>
+            <span id="quiz-streak-text" class="text-[#ffd700]"></span>
+          </div>
+          <div class="w-full h-4 bg-[#2b2433] border-2 border-[#121212] rounded overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-[#5b8c3e] transition-all duration-300" style="width: 20%"></div>
+          </div>
+        </div>
+
+        <!-- Right: Current Stage Score & Quit -->
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div id="quiz-score-label" class="text-[9px] font-pixel text-[#94a3b8]">SKOR</div>
+            <div id="quiz-score" class="font-pixel text-xs sm:text-sm text-[#ffd700]">0</div>
+          </div>
+          <button onclick="openStageSelect(state.currentGrade)" class="mc-btn bg-[#8c3b3b] text-white font-pixel text-[10px] px-3 py-2 rounded" title="Quit Stage">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="quiz-card" class="mc-panel-light rounded-xl p-5 sm:p-7 mb-4 relative">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="quiz-category" class="inline-block bg-[#6d4c2f] text-white font-bold text-xs px-3 py-1 rounded border-2 border-[#2b241d]">
+            Penjumlahan
+          </span>
+          <span id="quiz-correct-count" class="text-xs font-extrabold text-[#3f6629]">
+            Benar: 0
+          </span>
+        </div>
+
+        <p id="quiz-question" class="text-lg sm:text-2xl font-black text-[#1f1b18] leading-snug mb-2">
+          Memuat soal...
+        </p>
+      </div>
+
+      <!-- 4 Blocky Answer Buttons -->
+      <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
+        <!-- Options populated by JS -->
+      </div>
+
+      <!-- Feedback & Explanation Box -->
+      <div id="quiz-feedback" class="hidden mc-card rounded-xl p-4 sm:p-5 bg-[#2b2433] border-4 border-[#121212] animate-pop">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div id="feedback-title" class="font-pixel text-xs sm:text-sm mb-2">BENAR! +100</div>
+            <p id="feedback-explanation" class="text-sm sm:text-base font-bold text-white/95 leading-relaxed"></p>
+          </div>
+          <button id="btn-next-question" onclick="nextQuestion()" class="mc-btn bg-[#5b8c3e] text-white font-pixel text-[11px] sm:text-xs px-5 py-3.5 rounded-lg shrink-0">
+            LANJUT →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RESULT SCREEN (STAGE CLEAR / TRY AGAIN) -->
+    <section id="screen-result" class="hidden flex-col items-center justify-center text-center py-6 animate-pop">
+      <div class="mc-card bg-[#2b2433]/95 rounded-2xl p-6 sm:p-9 w-full max-w-lg">
+        <h2 id="result-title" class="font-pixel text-lg sm:text-2xl text-[#ffd700] mc-text-shadow mb-2">
+          BABAK SELESAI!
+        </h2>
+        <p id="result-subtitle" class="text-sm sm:text-base font-bold text-white/90 mb-5">
+          Kerja bagus, petualang!
+        </p>
+
+        <!-- Diamonds / Stars Display -->
+        <div id="result-stars" class="flex items-center justify-center gap-4 mb-6">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Score Stats -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="bg-[#18141e] border-2 border-[#121212] p-3 rounded-lg">
+            <div id="res-label-score" class="text-[9px] font-pixel text-[#94a3b8] mb-1">SKOR</div>
+            <div id="result-score" class="font-pixel text-sm sm:text-base text-[#ffd700]">0</div>
+          </div>
+          <div class="bg-[#18141e] border-2 border-[#121212] p-3 rounded-lg">
+            <div id="res-label-correct" class="text-[9px] font-pixel text-[#94a3b8] mb-1">BENAR</div>
+            <div id="result-accuracy" class="font-pixel text-sm sm:text-base text-[#2ecc71]">0/5</div>
+          </div>
+          <div class="bg-[#18141e] border-2 border-[#121212] p-3 rounded-lg">
+            <div id="res-label-best" class="text-[9px] font-pixel text-[#94a3b8] mb-1">TERBAIK</div>
+            <div id="result-best" class="font-pixel text-sm sm:text-base text-[#4deeea]">0</div>
+          </div>
+        </div>
+
+        <!-- Result Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="btn-result-retry" onclick="retryStage()" class="mc-btn bg-[#d48c28] text-white font-pixel text-[11px] px-5 py-3.5 rounded-lg flex-1">
+            ↻ ULANGI
+          </button>
+          <button id="btn-result-next" onclick="goNextStage()" class="mc-btn bg-[#5b8c3e] text-white font-pixel text-[11px] px-5 py-3.5 rounded-lg flex-1">
+            LANJUT →
+          </button>
+        </div>
+        <button id="btn-result-levels" onclick="openStageSelect(state.currentGrade)" class="mt-4 mc-btn bg-[#7a7a7a] text-white font-pixel text-[10px] px-4 py-2.5 rounded-lg w-full">
+          KEMBALI KE PILIH LEVEL
+        </button>
+        <button id="btn-download-cert" onclick="downloadCertificate()" class="mt-3 mc-btn bg-[#2980b9] text-white font-pixel text-[10px] px-4 py-2.5 rounded-lg w-full">
+          📜 UNDUH SERTIFIKAT (PNG)
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. ONLINE LEADERBOARD SCREEN -->
+    <section id="screen-leaderboard" class="hidden flex-col py-3 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 id="lb-heading" class="font-pixel text-base sm:text-xl text-[#ffd700] mc-text-shadow">PAPAN PERINGKAT ONLINE</h2>
+          <p id="lb-sub" class="text-xs sm:text-sm font-bold text-white/90 mc-text-shadow-sm mt-1">
+            Bermain & bersaing skor secara real-time bersama teman!
+          </p>
+        </div>
+        <button id="btn-lb-back" onclick="goHome()" class="mc-btn bg-[#7a7a7a] text-white font-pixel text-[10px] px-4 py-2.5 rounded">
+          ← KEMBALI
+        </button>
+      </div>
+      <div class="mc-card bg-[#2b2433]/95 rounded-xl p-4 sm:p-6">
+        <div id="lb-status" class="text-xs font-bold text-[#4deeea] mb-3">Memuat papan peringkat...</div>
+        <div id="lb-list" class="flex flex-col gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CUSTOM MODAL (Replaces alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="mc-card bg-[#2b2433] rounded-xl p-6 max-w-sm w-full text-center animate-pop">
+      <h3 id="modal-title" class="font-pixel text-sm text-[#ffd700] mb-3">KONFIRMASI</h3>
+      <p id="modal-message" class="text-sm font-bold text-white/95 mb-5"></p>
+      <div class="flex gap-3 justify-center">
+        <button id="modal-cancel" onclick="closeModal()" class="mc-btn bg-[#7a7a7a] text-white font-pixel text-[10px] px-4 py-2.5 rounded">
+          BATAL
+        </button>
+        <button id="modal-confirm" class="mc-btn bg-[#c0392b] text-white font-pixel text-[10px] px-4 py-2.5 rounded">
+          YA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 2. DATA DUNIA (KELAS 1 - 6 SD), I18N & BANK SOAL (150 SOAL)
+    // =========================================================
+    const I18N = {
+      id: {
+        titleSub: 'Petualangan Kurikulum Cambridge Primary (Stage 1 – 6)!<br/><span class="text-[#4deeea]">Taklukkan Matematika, Bahasa Inggris & Tantangan Olimpiade!</span>',
+        subjMath: '🧮 MATEMATIKA',
+        subjEnglish: '📘 B. INGGRIS',
+        startBtn: '▶ MULAI PETUALANGAN',
+        grades: 'STAGE',
+        questions: 'SOAL',
+        score: 'SKOR',
+        resetBtn: 'Reset Progres Permainan',
+        worldsHeading: 'PILIH DUNIA (CAMBRIDGE STAGE)',
+        worldsSub: 'Selesaikan babak dengan minimal 4/5 benar untuk membuka babak berikutnya!',
+        back: '← KEMBALI',
+        backWorlds: '← PILIH STAGE',
+        biomeLabel: 'Bioma',
+        locked: '🔒 TERKUNCI',
+        best: 'TERBAIK',
+        unlockHint: '🔒 SELESAIKAN LEVEL SEBELUMNYA',
+        questionOf: (i, n) => `SOAL ${i} / ${n}`,
+        correctCount: (c) => `Benar: ${c}`,
+        streak: (s) => `🔥 Streak x${s}`,
+        correctTitle: (g, b) => b > 0 ? `✅ BENAR! +${g} (Bonus Streak!)` : `✅ BENAR! +${g}`,
+        wrongTitle: '❌ YAH, KURANG TEPAT!',
+        expPrefix: 'Pembahasan:',
+        nextQ: 'LANJUT →',
+        seeResult: 'LIHAT HASIL →',
+        stageClear: '🎉 BABAK SELESAI!',
+        stageClearSub: 'Hebat! Babak berikutnya sekarang terbuka!',
+        tryAgain: 'COBA LAGI YA!',
+        tryAgainSub: 'Jawab benar minimal 4 dari 5 soal untuk membuka babak selanjutnya.',
+        correctLabel: 'BENAR',
+        retry: '↻ ULANGI',
+        nextStage: 'LANJUT →',
+        backLevels: 'KEMBALI KE PILIH LEVEL',
+        teacherOff: '🔓 Guru',
+        teacherOn: '✅ Guru ON',
+        resetTitle: 'RESET PROGRES?',
+        resetMsg: 'Semua skor, berlian, dan level yang terbuka akan direset kembali ke awal.',
+        cancel: 'BATAL',
+        yes: 'YA',
+        playerName: 'NAMA PEMAIN',
+        downloadCert: '📜 UNDUH SERTIFIKAT (PNG)',
+        lbHeading: 'PAPAN PERINGKAT ONLINE',
+        lbSub: 'Bermain & bersaing skor secara real-time bersama teman!',
+        lbLoading: 'Memuat papan peringkat...',
+        lbEmpty: 'Belum ada pemain. Selesaikan satu babak untuk masuk peringkat!',
+        lbOnline: '🟢 Terhubung Online (Real-time)',
+        lbOffline: '🟡 Mode Offline (skor tersimpan di perangkat ini)'
+      },
+      en: {
+        titleSub: 'Cambridge Primary (Stage 1 – 6) Adventure!<br/><span class="text-[#4deeea]">Conquer Mathematics, English & Olympiad Challenges!</span>',
+        subjMath: '🧮 MATH',
+        subjEnglish: '📘 ENGLISH',
+        startBtn: '▶ START ADVENTURE',
+        grades: 'STAGES',
+        questions: 'ITEMS',
+        score: 'SCORE',
+        resetBtn: 'Reset Game Progress',
+        worldsHeading: 'SELECT WORLD (CAMBRIDGE STAGE)',
+        worldsSub: 'Clear a stage with at least 4/5 correct answers to unlock the next one!',
+        back: '← BACK',
+        backWorlds: '← SELECT STAGE',
+        biomeLabel: 'Biome',
+        locked: '🔒 LOCKED',
+        best: 'BEST',
+        unlockHint: '🔒 CLEAR PREVIOUS LEVEL',
+        questionOf: (i, n) => `Q ${i} / ${n}`,
+        correctCount: (c) => `Correct: ${c}`,
+        streak: (s) => `🔥 Streak x${s}`,
+        correctTitle: (g, b) => b > 0 ? `✅ CORRECT! +${g} (Streak Bonus!)` : `✅ CORRECT! +${g}`,
+        wrongTitle: '❌ OOPS, NOT QUITE!',
+        expPrefix: 'Explanation:',
+        nextQ: 'NEXT →',
+        seeResult: 'SEE RESULTS →',
+        stageClear: '🎉 STAGE CLEAR!',
+        stageClearSub: 'Awesome! The next stage is now unlocked!',
+        tryAgain: 'TRY AGAIN!',
+        tryAgainSub: 'Answer at least 4 out of 5 correctly to unlock the next stage.',
+        correctLabel: 'CORRECT',
+        retry: '↻ RETRY',
+        nextStage: 'NEXT →',
+        backLevels: 'BACK TO LEVEL SELECT',
+        teacherOff: '🔓 Teacher',
+        teacherOn: '✅ Teacher ON',
+        resetTitle: 'RESET PROGRESS?',
+        resetMsg: 'All scores, diamonds, and unlocked levels will be reset to the beginning.',
+        cancel: 'CANCEL',
+        yes: 'YES',
+        playerName: 'PLAYER NAME',
+        downloadCert: '📜 DOWNLOAD CERTIFICATE (PNG)',
+        lbHeading: 'ONLINE LEADERBOARD',
+        lbSub: 'Play & compete scores in real-time with friends!',
+        lbLoading: 'Loading leaderboard...',
+        lbEmpty: 'No players yet. Clear a stage to appear on the board!',
+        lbOnline: '🟢 Connected Online (Real-time)',
+        lbOffline: '🟡 Offline Mode (saved on this device)'
+      }
+    };
+
+    const WORLDS = [
+      { grade: 1, name: { id: "Stage 1 (Kelas 1 SD)", en: "Cambridge Stage 1" }, biome: { id: "Padang Rumput (Plains)", en: "Grassland Plains" }, color: "#5b8c3e", accent: "#82b862", bgClass: "bg-biome-1", icon: "grass" },
+      { grade: 2, name: { id: "Stage 2 (Kelas 2 SD)", en: "Cambridge Stage 2" }, biome: { id: "Hutan (Forest)", en: "Oak Forest" }, color: "#3d6b35", accent: "#6aa349", bgClass: "bg-biome-2", icon: "oak" },
+      { grade: 3, name: { id: "Stage 3 (Kelas 3 SD)", en: "Cambridge Stage 3" }, biome: { id: "Gurun (Desert Temple)", en: "Desert Temple" }, color: "#c9974b", accent: "#f4c95d", bgClass: "bg-biome-3", icon: "sand" },
+      { grade: 4, name: { id: "Stage 4 (Kelas 4 SD)", en: "Cambridge Stage 4" }, biome: { id: "Gua & Lautan (Deep Ocean)", en: "Deep Ocean & Cave" }, color: "#5c6066", accent: "#4deeea", bgClass: "bg-biome-4", icon: "stone" },
+      { grade: 5, name: { id: "Stage 5 (Kelas 5 SD)", en: "Cambridge Stage 5" }, biome: { id: "Salju (Snowy Taiga)", en: "Snowy Taiga" }, color: "#4d7ea8", accent: "#b8fffd", bgClass: "bg-biome-5", icon: "snow" },
+      { grade: 6, name: { id: "Stage 6 (Kelas 6 SD)", en: "Cambridge Stage 6" }, biome: { id: "Nether & The End", en: "Nether & The End" }, color: "#7a2326", accent: "#ffd700", bgClass: "bg-biome-6", icon: "nether" }
+    ];
+
+    const STAGE_META = [
+      { id: 1, name: { id: "Level 1: Core", en: "Level 1: Core" }, subtitle: { id: "Cambridge Core Concepts", en: "Cambridge Core Concepts" }, color: "#5b8c3e", badge: { id: "CORE", en: "CORE" } },
+      { id: 2, name: { id: "Level 2: Applied", en: "Level 2: Applied" }, subtitle: { id: "Problem Solving & Reasoning", en: "Problem Solving & Reasoning" }, color: "#d48c28", badge: { id: "APPLIED", en: "APPLIED" } },
+      { id: 3, name: { id: "Level 3: Fluency", en: "Level 3: Fluency" }, subtitle: { id: "Thinking & Working Mathematically", en: "Speed & Fluency" }, color: "#2980b9", badge: { id: "FLUENCY", en: "FLUENCY" } },
+      { id: 4, name: { id: "Level 4: Mastery", en: "Level 4: Mastery" }, subtitle: { id: "Higher-Order Patterns & Logic", en: "Higher-Order Thinking" }, color: "#6c3483", badge: { id: "MASTERY", en: "MASTERY" } },
+      { id: 5, name: { id: "Level 5: Checkpoint / Olympiad", en: "Level 5: Checkpoint / Olympiad" }, subtitle: { id: "Cambridge Checkpoint Challenge", en: "Cambridge Checkpoint Challenge" }, color: "#8c2d5e", badge: { id: "CHECKPOINT", en: "CHECKPOINT" } }
+    ];
+
+    // Helper to build accurate bilingual questions with deterministic choices
+    function makeQ(catId, catEn, qId, qEn, correct, wrongs, expId, expEn) {
+      const opts = [String(correct), ...wrongs.map(String)];
+      // Rotate options deterministically based on question text length so correct answer isn't always A
+      const shift = (qId.length + String(correct).length) % 4;
+      const rotated = opts.map((_, i) => opts[(i - shift + 4) % 4]);
+      const ans = (0 + shift) % 4;
+      return {
+        cat: { id: catId, en: catEn },
+        q: { id: qId, en: qEn },
+        opts: rotated,
+        ans,
+        exp: { id: expId, en: expEn }
+      };
+    }
+
+    // Build 150 bilingual questions (6 Grades x 5 Levels x 5 Questions)
+    function buildQuestionBank() {
+      const bank = {};
+      for (let g = 1; g <= 6; g++) {
+        bank[g] = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      }
+
+      // ---- GRADE 1 ----
+      for (let i = 0; i < 5; i++) {
+        const a = 3 + i * 2, b = 2 + i;
+        bank[1][1].push(makeQ("Penjumlahan", "Addition", `Steve punya ${a} apel dan memetik ${b} apel lagi. Berapa total apel Steve?`, `Steve has ${a} apples and picks ${b} more. How many apples in total?`, a + b, [a + b - 1, a + b + 1, a + b + 2], `${a} + ${b} = ${a + b}.`, `${a} + ${b} = ${a + b}.`));
+        const c = 10 + i * 2, d = 3 + i;
+        bank[1][2].push(makeQ("Pengurangan", "Subtraction", `Di peti ada ${c} roti. Alex memakan ${d} roti. Berapa roti tersisa?`, `There are ${c} loaves of bread. Alex eats ${d}. How many are left?`, c - d, [c - d - 1, c - d + 1, c - d + 2], `${c} - ${d} = ${c - d}.`, `${c} - ${d} = ${c - d}.`));
+        const e = 4 + i, f = 5 + i;
+        bank[1][3].push(makeQ("Hitung Cepat", "Quick Math", `Berapakah hasil dari ${e} + ${f} - 2?`, `What is ${e} + ${f} - 2?`, e + f - 2, [e + f - 1, e + f - 3, e + f], `${e} + ${f} = ${e + f}, lalu ${e + f} - 2 = ${e + f - 2}.`, `${e} + ${f} = ${e + f}, then ${e + f} - 2 = ${e + f - 2}.`));
+        const s1 = 2 + i, step = 2;
+        bank[1][4].push(makeQ("Pola Bilangan", "Patterns", `Lanjutkan pola: ${s1}, ${s1 + step}, ${s1 + step * 2}, ...`, `Next number in the pattern: ${s1}, ${s1 + step}, ${s1 + step * 2}, ...`, s1 + step * 3, [s1 + step * 3 + 1, s1 + step * 3 - 1, s1 + step * 4], `Pola bertambah ${step}: ${s1 + step * 2} + ${step} = ${s1 + step * 3}.`, `Add ${step} each time: ${s1 + step * 2} + ${step} = ${s1 + step * 3}.`));
+        const x = 6 + i;
+        bank[1][5].push(makeQ("Olimpiade", "Olympiad", `Jika □ + 4 = ${x + 4}, maka □ adalah...`, `If □ + 4 = ${x + 4}, what is □?`, x, [x - 1, x + 1, x + 2], `${x + 4} - 4 = ${x}.`, `${x + 4} - 4 = ${x}.`));
+      }
+
+      // ---- GRADE 2 ----
+      for (let i = 0; i < 5; i++) {
+        const a = 3 + i, b = 4 + i;
+        bank[2][1].push(makeQ("Perkalian", "Multiplication", `Berapakah hasil dari ${a} × ${b}?`, `What is ${a} × ${b}?`, a * b, [a * b + a, a * b - b, a * b + 2], `${a} × ${b} = ${a * b}.`, `${a} × ${b} = ${a * b}.`));
+        const d = 3 + i, q = 4 + i * 2;
+        bank[2][2].push(makeQ("Pembagian", "Division", `${d * q} emerald dibagi rata ke ${d} pemain. Berapa tiap pemain?`, `${d * q} emeralds shared equally among ${d} players. How many each?`, q, [q - 1, q + 1, q + 2], `${d * q} ÷ ${d} = ${q}.`, `${d * q} ÷ ${d} = ${q}.`));
+        const p = 25 + i * 7, m = 18 + i * 5;
+        bank[2][3].push(makeQ("Penjumlahan", "Addition", `Berapakah hasil dari ${p} + ${m}?`, `What is ${p} + ${m}?`, p + m, [p + m - 10, p + m + 10, p + m - 2], `${p} + ${m} = ${p + m}.`, `${p} + ${m} = ${p + m}.`));
+        const k = 2 + i;
+        bank[2][4].push(makeQ("Pola", "Patterns", `Pola: ${k}, ${k * 2}, ${k * 4}, ... Angka berikutnya adalah?`, `Pattern: ${k}, ${k * 2}, ${k * 4}, ... What comes next?`, k * 8, [k * 6, k * 7, k * 8 + 2], `Dikali 2 setiap langkah: ${k * 4} × 2 = ${k * 8}.`, `Multiply by 2 each time: ${k * 4} × 2 = ${k * 8}.`));
+        const s = 10 + i * 2;
+        bank[2][5].push(makeQ("Olimpiade", "Olympiad", `Berapakah hasil dari ${s} + 3 × 4?`, `What is ${s} + 3 × 4?`, s + 12, [(s + 3) * 4, s + 7, s + 14], `Kerjakan perkalian dulu: 3 × 4 = 12, lalu ${s} + 12 = ${s + 12}.`, `Multiply first: 3 × 4 = 12, then ${s} + 12 = ${s + 12}.`));
+      }
+
+      // ---- GRADE 3 ----
+      for (let i = 0; i < 5; i++) {
+        const s = 5 + i * 2;
+        bank[3][1].push(makeQ("Keliling Persegi", "Perimeter", `Persegi bersisi ${s} cm. Berapa kelilingnya (cm)?`, `A square has side ${s} cm. What is its perimeter (cm)?`, 4 * s, [s * s, 2 * s, 4 * s + 4], `Keliling = 4 × ${s} = ${4 * s} cm.`, `Perimeter = 4 × ${s} = ${4 * s} cm.`));
+        const a = 12 + i, b = 6 + i;
+        bank[3][2].push(makeQ("Perkalian", "Multiplication", `Ada ${a} peti, tiap peti berisi ${b} blok. Berapa total blok?`, `There are ${a} chests, each with ${b} blocks. Total blocks?`, a * b, [a * b + b, a * b - a, a * b + 10], `${a} × ${b} = ${a * b}.`, `${a} × ${b} = ${a * b}.`));
+        const d = 4 + i, q = 11 + i * 3;
+        bank[3][3].push(makeQ("Pembagian", "Division", `Berapakah hasil dari ${d * q} ÷ ${d}?`, `What is ${d * q} ÷ ${d}?`, q, [q - 2, q + 2, q + 1], `${d * q} ÷ ${d} = ${q}.`, `${d * q} ÷ ${d} = ${q}.`));
+        const n = 2 + i;
+        bank[3][4].push(makeQ("Pola Kuadrat", "Square Pattern", `Pola: ${n * n}, ${(n + 1) ** 2}, ${(n + 2) ** 2}, ... Angka selanjutnya?`, `Pattern: ${n * n}, ${(n + 1) ** 2}, ${(n + 2) ** 2}, ... Next number?`, (n + 3) ** 2, [(n + 3) ** 2 - 2, (n + 3) ** 2 + 2, (n + 2) ** 2 + 5], `Bilangan kuadrat berikutnya: ${n + 3}² = ${(n + 3) ** 2}.`, `Next square number: ${n + 3}² = ${(n + 3) ** 2}.`));
+        const mid = 8 + i * 3;
+        bank[3][5].push(makeQ("Olimpiade", "Olympiad", `Jumlah 3 bilangan berurutan adalah ${mid * 3}. Berapakah bilangan terbesar?`, `The sum of 3 consecutive numbers is ${mid * 3}. What is the largest?`, mid + 1, [mid, mid - 1, mid + 2], `Tengah = ${mid * 3} ÷ 3 = ${mid}. Terbesar = ${mid + 1}.`, `Middle = ${mid * 3} ÷ 3 = ${mid}. Largest = ${mid + 1}.`));
+      }
+
+      // ---- GRADE 4 ----
+      for (let i = 0; i < 5; i++) {
+        const base = 6 + i * 2, h = 4 + i;
+        bank[4][1].push(makeQ("Luas Segitiga", "Triangle Area", `Segitiga memiliki alas ${base} cm dan tinggi ${h} cm. Luasnya (cm²)?`, `Triangle with base ${base} cm and height ${h} cm. Area (cm²)?`, (base * h) / 2, [base * h, (base * h) / 2 + 4, (base * h) / 2 - 2], `Luas = ½ × ${base} × ${h} = ${(base * h) / 2} cm².`, `Area = ½ × ${base} × ${h} = ${(base * h) / 2} cm².`));
+        const a = 4 + i, b = 8 + i * 2;
+        bank[4][2].push(makeQ("FPB / GCF", "GCF", `Berapakah FPB dari ${a * 2} dan ${a * 3}?`, `What is the GCF of ${a * 2} and ${a * 3}?`, a, [a * 2, a - 1, a + 2], `Faktor persekutuan terbesar dari ${a * 2} dan ${a * 3} adalah ${a}.`, `Greatest Common Factor of ${a * 2} and ${a * 3} is ${a}.`));
+        const n = 10 + i * 5;
+        bank[4][3].push(makeQ("Persentase", "Percentages", `Berapakah 50% dari ${n * 2}?`, `What is 50% of ${n * 2}?`, n, [n + 5, n - 5, n * 2], `50% = ½, jadi ½ × ${n * 2} = ${n}.`, `50% = ½, so ½ × ${n * 2} = ${n}.`));
+        const p = 5 + i, l = 4 + i;
+        bank[4][4].push(makeQ("Geometri", "Geometry", `Persegi panjang berukuran ${p} cm × ${l} cm. Berapa luasnya (cm²)?`, `Rectangle is ${p} cm × ${l} cm. What is its area (cm²)?`, p * l, [2 * (p + l), p * l + p, p * l - l], `Luas = ${p} × ${l} = ${p * l} cm².`, `Area = ${p} × ${l} = ${p * l} cm².`));
+        const k = 8 + i * 2;
+        bank[4][5].push(makeQ("Olimpiade", "Olympiad", `Jumlah 1 + 2 + 3 + ... + ${k} adalah...`, `Find the sum 1 + 2 + 3 + ... + ${k}.`, (k * (k + 1)) / 2, [(k * (k + 1)) / 2 - k, (k * (k + 1)) / 2 + k, k * k], `Rumus Gauss: (${k} × ${k + 1}) ÷ 2 = ${(k * (k + 1)) / 2}.`, `Gauss formula: (${k} × ${k + 1}) ÷ 2 = ${(k * (k + 1)) / 2}.`));
+      }
+
+      // ---- GRADE 5 ----
+      for (let i = 0; i < 5; i++) {
+        const s = 3 + i;
+        bank[5][1].push(makeQ("Volume Kubus", "Cube Volume", `Kubus dengan rusuk ${s} cm memiliki volume (cm³)...`, `A cube with edge ${s} cm has volume (cm³)...`, s ** 3, [s * s * 6, s ** 3 + 10, s * s], `Volume = ${s} × ${s} × ${s} = ${s ** 3} cm³.`, `Volume = ${s}³ = ${s ** 3} cm³.`));
+        const t = 2 + i, v = 40 + i * 10;
+        bank[5][2].push(makeQ("Kecepatan", "Speed & Distance", `Kereta melaju ${v} km/jam selama ${t} jam. Berapa jaraknya (km)?`, `A train travels ${v} km/h for ${t} hours. Total distance (km)?`, v * t, [v * t + 20, v * t - 10, v + t], `Jarak = ${v} × ${t} = ${v * t} km.`, `Distance = ${v} × ${t} = ${v * t} km.`));
+        const n = 2 + i;
+        bank[5][3].push(makeQ("Rata-rata", "Average", `Rata-rata dari ${n * 2}, ${n * 3}, dan ${n * 4} adalah...`, `What is the average of ${n * 2}, ${n * 3}, and ${n * 4}?`, n * 3, [n * 2, n * 4, n * 3 + 1], `(${n * 2} + ${n * 3} + ${n * 4}) ÷ 3 = ${n * 3}.`, `(${n * 2} + ${n * 3} + ${n * 4}) ÷ 3 = ${n * 3}.`));
+        const x = 3 + i;
+        bank[5][4].push(makeQ("Aljabar", "Algebra", `Jika 2x + 4 = ${2 * x + 4}, berapakah nilai 3x?`, `If 2x + 4 = ${2 * x + 4}, what is 3x?`, 3 * x, [x, 2 * x, 3 * x + 2], `2x = ${2 * x} → x = ${x}, maka 3x = ${3 * x}.`, `2x = ${2 * x} → x = ${x}, so 3x = ${3 * x}.`));
+        const m = 4 + i;
+        bank[5][5].push(makeQ("Olimpiade", "Olympiad", `Dari ${m} orang, berapa banyak jabat tangan jika tiap orang bersalaman sekali?`, `Among ${m} people, how many handshakes occur if everyone shakes hands once?`, (m * (m - 1)) / 2, [m * (m - 1), (m * (m + 1)) / 2, (m * (m - 1)) / 2 + 2], `Rumus: ${m} × ${m - 1} ÷ 2 = ${(m * (m - 1)) / 2}.`, `Formula: ${m} × ${m - 1} ÷ 2 = ${(m * (m - 1)) / 2}.`));
+      }
+
+      // ---- GRADE 6 ----
+      for (let i = 0; i < 5; i++) {
+        const a = 10 + i * 3, b = 15 + i * 4, c = 3 + i;
+        bank[6][1].push(makeQ("Bilangan Bulat", "Integers", `Hitunglah -${a} + ${b} - (-${c}) =`, `Calculate -${a} + ${b} - (-${c}) =`, -a + b + c, [-a + b - c, a + b, -a + b + c + 2], `-${a} + ${b} + ${c} = ${-a + b + c}.`, `-${a} + ${b} + ${c} = ${-a + b + c}.`));
+        const la = 20 + i * 10, t = 5 + i;
+        bank[6][2].push(makeQ("Volume Tabung", "Cylinder Volume", `Tabung berluas alas ${la} cm² dan tinggi ${t} cm. Volumenya (cm³)?`, `Cylinder with base area ${la} cm² and height ${t} cm. Volume (cm³)?`, la * t, [la * t + 20, la + t, la * t - 10], `Volume = ${la} × ${t} = ${la * t} cm³.`, `Volume = ${la} × ${t} = ${la * t} cm³.`));
+        const r = 6 + i * 2;
+        bank[6][3].push(makeQ("Akar Kuadrat", "Square Root", `Berapakah hasil dari √${r * r} + √25?`, `What is √${r * r} + √25?`, r + 5, [r + 4, r + 6, r + 10], `${r} + 5 = ${r + 5}.`, `${r} + 5 = ${r + 5}.`));
+        const a1 = 2 + i, b1 = 3 + i;
+        bank[6][4].push(makeQ("Logika", "Logic", `Jika p * q = 2p + 3q, berapakah ${a1} * ${b1}?`, `If p * q = 2p + 3q, what is ${a1} * ${b1}?`, 2 * a1 + 3 * b1, [2 * a1 + 2 * b1, 3 * a1 + 2 * b1, 2 * a1 + 3 * b1 + 2], `2(${a1}) + 3(${b1}) = ${2 * a1 + 3 * b1}.`, `2(${a1}) + 3(${b1}) = ${2 * a1 + 3 * b1}.`));
+        const n = 10 + i * 2;
+        bank[6][5].push(makeQ("Olimpiade", "Olympiad", `Suku ke-${n} dari barisan ganjil 1, 3, 5, 7, ... adalah...`, `The ${n}th term of the odd sequence 1, 3, 5, 7, ... is...`, 2 * n - 1, [2 * n + 1, 2 * n, 2 * n - 3], `Un = 2n - 1 = 2(${n}) - 1 = ${2 * n - 1}.`, `Un = 2n - 1 = 2(${n}) - 1 = ${2 * n - 1}.`));
+      }
+
+      return bank;
+    }
+
+    const QUESTION_BANK = buildQuestionBank();
+
+    // =========================================================
+    // 2B. BANK SOAL BAHASA INGGRIS (KELAS 1 - 6 SD, 150 SOAL)
+    // =========================================================
+    function buildEnglishQuestionBank() {
+      const bank = {};
+      for (let g = 1; g <= 6; g++) {
+        bank[g] = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      }
+
+      // ---- GRADE 1 ----
+      const g1Colors = [["merah", "Red", ["Blue", "Green", "Yellow"]], ["biru", "Blue", ["Red", "Black", "White"]], ["hijau", "Green", ["Pink", "Blue", "Brown"]], ["kuning", "Yellow", ["Purple", "Red", "Green"]], ["hitam", "Black", ["White", "Blue", "Orange"]]];
+      const g1Animals = [["kucing", "Cat", ["Dog", "Bird", "Fish"]], ["anjing", "Dog", ["Cat", "Cow", "Duck"]], ["burung", "Bird", ["Fish", "Frog", "Cat"]], ["ikan", "Fish", ["Bird", "Lion", "Dog"]], ["bebek", "Duck", ["Pig", "Cow", "Cat"]]];
+      const g1Nums = [["1", "One", ["Two", "Three", "Four"]], ["3", "Three", ["One", "Five", "Two"]], ["5", "Five", ["Four", "Six", "Three"]], ["7", "Seven", ["Six", "Eight", "Nine"]], ["10", "Ten", ["Nine", "Eight", "Seven"]]];
+      const g1Greet = [["Selamat pagi", "Good morning", ["Good night", "Good bye", "Thank you"]], ["Terima kasih", "Thank you", ["Sorry", "Hello", "Please"]], ["Selamat tinggal", "Goodbye", ["Hello", "Welcome", "Yes"]], ["Maaf", "Sorry", ["Thank you", "Hello", "Good morning"]], ["Halo", "Hello", ["Bye", "Night", "No"]]];
+      const g1Oly = [["Apple", "A", ["B", "C", "D"]], ["Cat", "C", ["A", "B", "D"]], ["Sun", "S", ["M", "T", "R"]], ["Book", "B", ["P", "D", "K"]], ["Tree", "T", ["F", "L", "P"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[1][1].push(makeQ("Warna", "Colors", `Apa bahasa Inggrisnya "${g1Colors[i][0]}"?`, `Which word means "${g1Colors[i][0]}"?`, g1Colors[i][1], g1Colors[i][2], `"${g1Colors[i][0]}" dalam bahasa Inggris adalah "${g1Colors[i][1]}".`, `"${g1Colors[i][0]}" in English is "${g1Colors[i][1]}".`));
+        bank[1][2].push(makeQ("Hewan", "Animals", `Apa bahasa Inggrisnya "${g1Animals[i][0]}"?`, `Which animal is "${g1Animals[i][0]}"?`, g1Animals[i][1], g1Animals[i][2], `"${g1Animals[i][0]}" = "${g1Animals[i][1]}".`, `"${g1Animals[i][0]}" = "${g1Animals[i][1]}".`));
+        bank[1][3].push(makeQ("Angka", "Numbers", `Bahasa Inggris dari angka ${g1Nums[i][0]} adalah...`, `The English word for ${g1Nums[i][0]} is...`, g1Nums[i][1], g1Nums[i][2], `${g1Nums[i][0]} dibaca "${g1Nums[i][1]}".`, `${g1Nums[i][0]} is spelled "${g1Nums[i][1]}".`));
+        bank[1][4].push(makeQ("Sapaan", "Greetings", `Apa bahasa Inggris dari "${g1Greet[i][0]}"?`, `How do you say "${g1Greet[i][0]}" in English?`, g1Greet[i][1], g1Greet[i][2], `Ungkapan yang tepat adalah "${g1Greet[i][1]}".`, `The correct expression is "${g1Greet[i][1]}".`));
+        bank[1][5].push(makeQ("Olimpiade", "Olympiad", `Huruf pertama dari kata "${g1Oly[i][0]}" adalah...`, `The first letter of "${g1Oly[i][0]}" is...`, g1Oly[i][1], g1Oly[i][2], `Kata "${g1Oly[i][0]}" diawali huruf ${g1Oly[i][1]}.`, `"${g1Oly[i][0]}" starts with the letter ${g1Oly[i][1]}.`));
+      }
+
+      // ---- GRADE 2 ----
+      const g2Body = [["mata", "Eyes", ["Ears", "Nose", "Mouth"]], ["telinga", "Ears", ["Eyes", "Hands", "Legs"]], ["hidung", "Nose", ["Mouth", "Hair", "Head"]], ["tangan", "Hands", ["Feet", "Eyes", "Nose"]], ["kaki", "Feet", ["Hands", "Ears", "Mouth"]]];
+      const g2Fam = [["ayah", "Father", ["Mother", "Brother", "Sister"]], ["ibu", "Mother", ["Father", "Uncle", "Aunt"]], ["kakak/adik laki-laki", "Brother", ["Sister", "Mother", "Grandpa"]], ["kakak/adik perempuan", "Sister", ["Brother", "Father", "Uncle"]], ["kakek", "Grandfather", ["Grandmother", "Uncle", "Brother"]]];
+      const g2Days = [["Monday", "Tuesday", ["Sunday", "Friday", "Thursday"]], ["Wednesday", "Thursday", ["Tuesday", "Monday", "Saturday"]], ["Friday", "Saturday", ["Thursday", "Sunday", "Monday"]], ["Sunday", "Monday", ["Saturday", "Friday", "Tuesday"]], ["Tuesday", "Wednesday", ["Monday", "Thursday", "Friday"]]];
+      const g2Pron = [["I ___ a student.", "am", ["is", "are", "be"]], ["She ___ happy.", "is", ["am", "are", "do"]], ["They ___ playing.", "are", ["is", "am", "does"]], ["He ___ my brother.", "is", ["are", "am", "were"]], ["We ___ friends.", "are", ["is", "am", "has"]]];
+      const g2Oly = [["Apple", "an", ["a", "the", "is"]], ["Cat", "a", ["an", "are", "am"]], ["Orange", "an", ["a", "is", "are"]], ["Elephant", "an", ["a", "the", "am"]], ["Book", "a", ["an", "are", "is"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[2][1].push(makeQ("Tubuh", "Body Parts", `Apa bahasa Inggris dari "${g2Body[i][0]}"?`, `What is "${g2Body[i][0]}" in English?`, g2Body[i][1], g2Body[i][2], `"${g2Body[i][0]}" = "${g2Body[i][1]}".`, `"${g2Body[i][0]}" = "${g2Body[i][1]}".`));
+        bank[2][2].push(makeQ("Keluarga", "Family", `Apa bahasa Inggris dari "${g2Fam[i][0]}"?`, `What is "${g2Fam[i][0]}" in English?`, g2Fam[i][1], g2Fam[i][2], `"${g2Fam[i][0]}" = "${g2Fam[i][1]}".`, `"${g2Fam[i][0]}" = "${g2Fam[i][1]}".`));
+        bank[2][3].push(makeQ("Hari", "Days", `Hari setelah ${g2Days[i][0]} adalah...`, `The day after ${g2Days[i][0]} is...`, g2Days[i][1], g2Days[i][2], `Setelah ${g2Days[i][0]} adalah ${g2Days[i][1]}.`, `After ${g2Days[i][0]} comes ${g2Days[i][1]}.`));
+        bank[2][4].push(makeQ("To Be", "To Be", `Lengkapi: ${g2Pron[i][0]}`, `Complete: ${g2Pron[i][0]}`, g2Pron[i][1], g2Pron[i][2], `Pasangan to be yang benar adalah "${g2Pron[i][1]}".`, `The correct form of "to be" is "${g2Pron[i][1]}".`));
+        bank[2][5].push(makeQ("Olimpiade", "Olympiad", `Pilih artikel yang tepat: "I see ___ ${g2Oly[i][0]}."`, `Choose the right article: "I see ___ ${g2Oly[i][0]}."`, g2Oly[i][1], g2Oly[i][2], `Gunakan "${g2Oly[i][1]}" sebelum "${g2Oly[i][0]}".`, `Use "${g2Oly[i][1]}" before "${g2Oly[i][0]}".`));
+      }
+
+      // ---- GRADE 3 ----
+      const g3Time = [["pagi", "Morning", ["Evening", "Night", "Noon"]], ["siang", "Afternoon", ["Morning", "Night", "Midnight"]], ["sore/malam awal", "Evening", ["Morning", "Noon", "Dawn"]], ["malam", "Night", ["Day", "Morning", "Afternoon"]], ["kemarin", "Yesterday", ["Tomorrow", "Today", "Now"]]];
+      const g3Opp = [["Big", "Small", ["Tall", "Fast", "Hot"]], ["Hot", "Cold", ["Warm", "Dry", "Soft"]], ["Fast", "Slow", ["Quick", "High", "Long"]], ["Happy", "Sad", ["Glad", "Kind", "Good"]], ["Up", "Down", ["Left", "Right", "In"]]];
+      const g3Plural = [["book", "books", ["bookes", "bookies", "book"]], ["box", "boxes", ["boxs", "boxies", "box"]], ["cat", "cats", ["cates", "caties", "cat"]], ["bus", "buses", ["buss", "busies", "bus"]], ["apple", "apples", ["applees", "appls", "apple"]]];
+      const g3Verb = [["She ___ to school every day.", "goes", ["go", "going", "gone"]], ["They ___ soccer now.", "play", ["plays", "played", "playing"]], ["He ___ an apple.", "eats", ["eat", "eating", "eaten"]], ["We ___ English together.", "study", ["studies", "studying", "studied"]], ["My cat ___ milk.", "drinks", ["drink", "drinking", "drank"]]];
+      const g3Oly = [["Rearrange: T-A-C", "CAT", ["ACT", "TAC", "ATC"]], ["Rearrange: G-O-D", "DOG", ["GOD", "OGD", "DGO"]], ["Rearrange: N-U-S", "SUN", ["USN", "NSU", "SNU"]], ["Rearrange: P-E-N", "PEN", ["ENP", "NPE", "PNE"]], ["Rearrange: B-E-D", "BED", ["DEB", "EBD", "BDE"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[3][1].push(makeQ("Waktu", "Time", `Apa bahasa Inggris dari "${g3Time[i][0]}"?`, `What is "${g3Time[i][0]}" in English?`, g3Time[i][1], g3Time[i][2], `"${g3Time[i][0]}" = "${g3Time[i][1]}".`, `"${g3Time[i][0]}" = "${g3Time[i][1]}".`));
+        bank[3][2].push(makeQ("Lawan Kata", "Opposites", `Lawan kata (antonym) dari "${g3Opp[i][0]}" adalah...`, `The opposite of "${g3Opp[i][0]}" is...`, g3Opp[i][1], g3Opp[i][2], `Lawan kata "${g3Opp[i][0]}" adalah "${g3Opp[i][1]}".`, `The opposite of "${g3Opp[i][0]}" is "${g3Opp[i][1]}".`));
+        bank[3][3].push(makeQ("Plural", "Plural Nouns", `Bentuk jamak dari "${g3Plural[i][0]}" adalah...`, `The plural form of "${g3Plural[i][0]}" is...`, g3Plural[i][1], g3Plural[i][2], `Jamak dari "${g3Plural[i][0]}" adalah "${g3Plural[i][1]}".`, `The plural of "${g3Plural[i][0]}" is "${g3Plural[i][1]}".`));
+        bank[3][4].push(makeQ("Simple Present", "Simple Present", `Lengkapi: ${g3Verb[i][0]}`, `Complete: ${g3Verb[i][0]}`, g3Verb[i][1], g3Verb[i][2], `Kata kerja yang tepat adalah "${g3Verb[i][1]}".`, `The correct verb is "${g3Verb[i][1]}".`));
+        bank[3][5].push(makeQ("Olimpiade", "Olympiad", `${g3Oly[i][0]}`, `${g3Oly[i][0]}`, g3Oly[i][1], g3Oly[i][2], `Susunan kata yang benar adalah "${g3Oly[i][1]}".`, `The correct word is "${g3Oly[i][1]}".`));
+      }
+
+      // ---- GRADE 4 ----
+      const g4Cont = [["She is ___ a book now.", "reading", ["read", "reads", "red"]], ["They are ___ in the pool.", "swimming", ["swim", "swims", "swam"]], ["I am ___ my homework.", "doing", ["do", "does", "did"]], ["He is ___ lunch.", "eating", ["eat", "eats", "ate"]], ["We are ___ a song.", "singing", ["sing", "sings", "sang"]]];
+      const g4Comp = [["An elephant is ___ than a mouse.", "bigger", ["big", "biggest", "more big"]], ["A cheetah is ___ than a turtle.", "faster", ["fast", "fastest", "more fast"]], ["Gold is ___ than stone.", "heavier", ["heavy", "heaviest", "more heavy"]], ["Summer is ___ than winter.", "hotter", ["hot", "hottest", "more hot"]], ["This test is ___ than yesterday.", "easier", ["easy", "easiest", "more easy"]]];
+      const g4Prep = [["The book is ___ the table (di atas).", "on", ["in", "under", "behind"]], ["The cat is ___ the box (di dalam).", "in", ["on", "under", "near"]], ["The ball is ___ the chair (di bawah).", "under", ["on", "in", "above"]], ["The tree is ___ the house (di belakang).", "behind", ["in front of", "inside", "on"]], ["I go to school ___ bus.", "by", ["on", "at", "with"]]];
+      const g4Syn = [["Smart", "Clever", ["Lazy", "Slow", "Weak"]], ["Happy", "Joyful", ["Angry", "Sad", "Tired"]], ["Begin", "Start", ["End", "Stop", "Close"]], ["Quick", "Fast", ["Slow", "Late", "Short"]], ["Beautiful", "Pretty", ["Ugly", "Dark", "Old"]]];
+      const g4Oly = [["Child → Plural?", "Children", ["Childs", "Childrens", "Childes"]], ["Mouse → Plural?", "Mice", ["Mouses", "Micees", "Mices"]], ["Tooth → Plural?", "Teeth", ["Tooths", "Teeths", "Toothes"]], ["Foot → Plural?", "Feet", ["Foots", "Feets", "Footes"]], ["Goose → Plural?", "Geese", ["Gooses", "Geeses", "Goosees"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[4][1].push(makeQ("Present Continuous", "Present Continuous", `Lengkapi: ${g4Cont[i][0]}`, `Complete: ${g4Cont[i][0]}`, g4Cont[i][1], g4Cont[i][2], `Gunakan V-ing: "${g4Cont[i][1]}".`, `Use V-ing: "${g4Cont[i][1]}".`));
+        bank[4][2].push(makeQ("Comparative", "Comparative", `Lengkapi: ${g4Comp[i][0]}`, `Complete: ${g4Comp[i][0]}`, g4Comp[i][1], g4Comp[i][2], `Bentuk perbandingan yang benar adalah "${g4Comp[i][1]}".`, `The correct comparative is "${g4Comp[i][1]}".`));
+        bank[4][3].push(makeQ("Preposition", "Preposition", `Lengkapi: ${g4Prep[i][0]}`, `Complete: ${g4Prep[i][0]}`, g4Prep[i][1], g4Prep[i][2], `Preposisi yang tepat adalah "${g4Prep[i][1]}".`, `The right preposition is "${g4Prep[i][1]}".`));
+        bank[4][4].push(makeQ("Sinonim", "Synonyms", `Persamaan kata (synonym) dari "${g4Syn[i][0]}" adalah...`, `The synonym of "${g4Syn[i][0]}" is...`, g4Syn[i][1], g4Syn[i][2], `"${g4Syn[i][0]}" bersinonim dengan "${g4Syn[i][1]}".`, `"${g4Syn[i][0]}" means the same as "${g4Syn[i][1]}".`));
+        bank[4][5].push(makeQ("Olimpiade", "Olympiad", `${g4Oly[i][0]}`, `${g4Oly[i][0]}`, g4Oly[i][1], g4Oly[i][2], `Irregular plural yang benar adalah "${g4Oly[i][1]}".`, `The correct irregular plural is "${g4Oly[i][1]}".`));
+      }
+
+      // ---- GRADE 5 ----
+      const g5Past = [["Yesterday I ___ to the park.", "went", ["go", "goes", "going"]], ["She ___ a delicious cake.", "made", ["make", "makes", "making"]], ["They ___ a movie last night.", "watched", ["watch", "watches", "watching"]], ["He ___ his homework.", "finished", ["finish", "finishes", "finishing"]], ["We ___ in the lake.", "swam", ["swim", "swims", "swimming"]]];
+      const g5Fut = [["Tomorrow I ___ visit grandma.", "will", ["did", "am", "was"]], ["She is going ___ study tonight.", "to", ["for", "at", "in"]], ["They ___ not come tomorrow.", "will", ["do", "did", "are"]], ["We will ___ soccer next week.", "play", ["played", "plays", "playing"]], ["It is ___ to rain soon.", "going", ["go", "goes", "went"]]];
+      const g5WH = [["___ is your name? (Siapa/Apa)", "What", ["Who", "Where", "When"]], ["___ do you live? (Di mana)", "Where", ["When", "Why", "Who"]], ["___ is your birthday? (Kapan)", "When", ["Where", "What", "How"]], ["___ is your teacher? (Siapa)", "Who", ["What", "Where", "Why"]], ["___ are you smiling? (Mengapa)", "Why", ["When", "Where", "How"]]];
+      const g5Mod = [["You ___ wash your hands before eating.", "should", ["couldn't", "weren't", "don't"]], ["Birds ___ fly in the sky.", "can", ["mustn't", "are", "did"]], ["We ___ obey school rules.", "must", ["might", "can't", "was"]], ["___ I borrow your pencil?", "May", ["Must", "Did", "Am"]], ["He ___ swim very well.", "can", ["is", "does", "was"]]];
+      const g5Oly = [["Idiom: 'Piece of cake' means...", "Very easy", ["Very hard", "Sweet food", "Very slow"]], ["Antonym of 'Ancient'?", "Modern", ["Old", "Past", "Historic"]], ["Correct spelling:", "Tomorrow", ["Tomorow", "Tommorow", "Tommorrow"]], ["Correct spelling:", "Because", ["Becouse", "Becase", "Beacuse"]], ["Synonym of 'Brave'?", "Courageous", ["Afraid", "Weak", "Shy"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[5][1].push(makeQ("Past Tense", "Past Tense", `Lengkapi: ${g5Past[i][0]}`, `Complete: ${g5Past[i][0]}`, g5Past[i][1], g5Past[i][2], `Gunakan Verb 2: "${g5Past[i][1]}".`, `Use Verb 2: "${g5Past[i][1]}".`));
+        bank[5][2].push(makeQ("Future Tense", "Future Tense", `Lengkapi: ${g5Fut[i][0]}`, `Complete: ${g5Fut[i][0]}`, g5Fut[i][1], g5Fut[i][2], `Jawaban yang tepat adalah "${g5Fut[i][1]}".`, `The correct word is "${g5Fut[i][1]}".`));
+        bank[5][3].push(makeQ("WH-Questions", "WH-Questions", `Lengkapi: ${g5WH[i][0]}`, `Complete: ${g5WH[i][0]}`, g5WH[i][1], g5WH[i][2], `Kata tanya yang tepat adalah "${g5WH[i][1]}".`, `The right question word is "${g5WH[i][1]}".`));
+        bank[5][4].push(makeQ("Modals", "Modals", `Lengkapi: ${g5Mod[i][0]}`, `Complete: ${g5Mod[i][0]}`, g5Mod[i][1], g5Mod[i][2], `Modal yang tepat adalah "${g5Mod[i][1]}".`, `The right modal verb is "${g5Mod[i][1]}".`));
+        bank[5][5].push(makeQ("Olimpiade", "Olympiad", `${g5Oly[i][0]}`, `${g5Oly[i][0]}`, g5Oly[i][1], g5Oly[i][2], `Jawaban yang benar adalah "${g5Oly[i][1]}".`, `The correct answer is "${g5Oly[i][1]}".`));
+      }
+
+      // ---- GRADE 6 ----
+      const g6Perf = [["I have ___ my lunch.", "eaten", ["eat", "ate", "eating"]], ["She has ___ to Bali twice.", "been", ["be", "was", "is"]], ["They have ___ this game before.", "played", ["play", "plays", "playing"]], ["He has ___ a new book.", "written", ["write", "wrote", "writing"]], ["We have ___ our task.", "done", ["do", "did", "doing"]]];
+      const g6Pass = [["The cake ___ made by Mom.", "was", ["were", "did", "has"]], ["English is ___ all over the world.", "spoken", ["speak", "spoke", "speaking"]], ["The letter was ___ yesterday.", "sent", ["send", "sends", "sending"]], ["These houses ___ built in 2020.", "were", ["was", "is", "has"]], ["The window was ___ by the ball.", "broken", ["break", "broke", "breaking"]]];
+      const g6Cond = [["If it rains, I ___ stay home.", "will", ["would", "did", "was"]], ["If you study hard, you will ___.", "pass", ["passed", "passing", "passes"]], ["She will be happy if you ___.", "come", ["came", "coming", "comes"]], ["If we hurry, we won't be ___.", "late", ["early", "fast", "good"]], ["If I have money, I ___ buy a book.", "will", ["was", "am", "did"]]];
+      const g6Tag = [["You are a student, ___?", "aren't you", ["isn't it", "don't you", "are you"]], ["She likes music, ___?", "doesn't she", ["isn't she", "don't she", "does she"]], ["They can swim, ___?", "can't they", ["don't they", "aren't they", "can they"]], ["He is tall, ___?", "isn't he", ["doesn't he", "aren't he", "is he"]], ["We played well, ___?", "didn't we", ["don't we", "weren't we", "did we"]]];
+      const g6Oly = [["Idiom: 'Break a leg' means...", "Good luck", ["Get hurt", "Run fast", "Stop now"]], ["Correct spelling:", "Environment", ["Enviroment", "Environtment", "Envinroment"]], ["Synonym of 'Generous'?", "Kind", ["Selfish", "Mean", "Greedy"]], ["Antonym of 'Success'?", "Failure", ["Victory", "Win", "Growth"]], ["Plural of 'Phenomenon'?", "Phenomena", ["Phenomenons", "Phenomenon", "Phenomenas"]]];
+      for (let i = 0; i < 5; i++) {
+        bank[6][1].push(makeQ("Present Perfect", "Present Perfect", `Lengkapi: ${g6Perf[i][0]}`, `Complete: ${g6Perf[i][0]}`, g6Perf[i][1], g6Perf[i][2], `Gunakan Verb 3: "${g6Perf[i][1]}".`, `Use Verb 3: "${g6Perf[i][1]}".`));
+        bank[6][2].push(makeQ("Passive Voice", "Passive Voice", `Lengkapi: ${g6Pass[i][0]}`, `Complete: ${g6Pass[i][0]}`, g6Pass[i][1], g6Pass[i][2], `Bentuk pasif yang benar adalah "${g6Pass[i][1]}".`, `The correct passive form is "${g6Pass[i][1]}".`));
+        bank[6][3].push(makeQ("Conditional", "Conditionals", `Lengkapi: ${g6Cond[i][0]}`, `Complete: ${g6Cond[i][0]}`, g6Cond[i][1], g6Cond[i][2], `Jawaban yang tepat adalah "${g6Cond[i][1]}".`, `The correct answer is "${g6Cond[i][1]}".`));
+        bank[6][4].push(makeQ("Question Tag", "Question Tags", `Lengkapi: ${g6Tag[i][0]}`, `Complete: ${g6Tag[i][0]}`, g6Tag[i][1], g6Tag[i][2], `Question tag yang benar adalah "${g6Tag[i][1]}".`, `The right question tag is "${g6Tag[i][1]}".`));
+        bank[6][5].push(makeQ("Olimpiade", "Olympiad", `${g6Oly[i][0]}`, `${g6Oly[i][0]}`, g6Oly[i][1], g6Oly[i][2], `Jawaban Olimpiade yang tepat: "${g6Oly[i][1]}".`, `Correct Olympiad answer: "${g6Oly[i][1]}".`));
+      }
+
+      return bank;
+    }
+
+    const ENGLISH_BANK = buildEnglishQuestionBank();
+
+    function getActiveBank() {
+      return state.subject === 'english' ? ENGLISH_BANK : QUESTION_BANK;
+    }
+
+    // =========================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================
+    const STORAGE_KEY = 'mathcraft_sd_save_v3';
+
+    let state = {
+      lang: 'id',
+      subject: 'math',
+      playerName: '',
+      soundOn: true,
+      teacherMode: false,
+      currentGrade: 1,
+      currentStage: 1,
+      qIndex: 0,
+      stageScore: 0,
+      correctCount: 0,
+      hearts: 3,
+      streak: 0,
+      answered: false,
+      progress: {}
+    };
+
+    function setPlayerName(val) {
+      state.playerName = String(val || '').trim().slice(0, 20);
+      saveProgress();
+    }
+
+    function updateSubjectButtons() {
+      const mBtn = document.getElementById('btn-subj-math');
+      const eBtn = document.getElementById('btn-subj-english');
+      if (mBtn && eBtn) {
+        mBtn.textContent = t('subjMath');
+        eBtn.textContent = t('subjEnglish');
+        mBtn.style.backgroundColor = state.subject === 'math' ? '#5b8c3e' : '#4e4e4e';
+        eBtn.style.backgroundColor = state.subject === 'english' ? '#2980b9' : '#4e4e4e';
+      }
+    }
+
+    function t(key, ...args) {
+      const dict = I18N[state.lang] || I18N.id;
+      const val = dict[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.lang = parsed.lang === 'en' ? 'en' : 'id';
+          state.subject = parsed.subject === 'english' ? 'english' : 'math';
+          state.playerName = typeof parsed.playerName === 'string' ? parsed.playerName : '';
+          state.soundOn = parsed.soundOn !== false;
+          state.progress = parsed.progress || {};
+        }
+      } catch (e) {
+        state.progress = {};
+      }
+      const nameInput = document.getElementById('player-name-input');
+      if (nameInput) nameInput.value = state.playerName;
+      applyLanguage();
+      updateHUD();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          subject: state.subject,
+          playerName: state.playerName,
+          soundOn: state.soundOn,
+          progress: state.progress
+        }));
+      } catch (e) {
+        // Ignore storage errors safely
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'id' ? 'en' : 'id';
+      saveProgress();
+      playSound('click');
+      applyLanguage();
+      updateHUD();
+
+      if (!document.getElementById('screen-worlds').classList.contains('hidden')) {
+        renderWorlds();
+      } else if (!document.getElementById('screen-stages').classList.contains('hidden')) {
+        const world = WORLDS[state.currentGrade - 1];
+        document.getElementById('stage-world-title').textContent = world.name[state.lang].toUpperCase();
+        document.getElementById('stage-world-desc').textContent = `${t('biomeLabel')}: ${world.biome[state.lang]}`;
+        renderStages(state.currentGrade);
+      } else if (!document.getElementById('screen-quiz').classList.contains('hidden')) {
+        const questions = getActiveBank()[state.currentGrade][state.currentStage];
+        const q = questions[state.qIndex];
+        document.getElementById('quiz-badge').textContent = `${WORLDS[state.currentGrade - 1].name[state.lang].toUpperCase()} • ${STAGE_META[state.currentStage - 1].badge[state.lang]}`;
+        document.getElementById('quiz-progress-text').textContent = t('questionOf', state.qIndex + 1, questions.length);
+        document.getElementById('quiz-correct-count').textContent = t('correctCount', state.correctCount);
+        document.getElementById('quiz-category').textContent = q.cat[state.lang];
+        document.getElementById('quiz-question').textContent = q.q[state.lang];
+        if (state.answered) {
+          document.getElementById('feedback-explanation').textContent = `${t('expPrefix')} ${q.exp[state.lang]}`;
+          document.getElementById('btn-next-question').textContent = state.qIndex + 1 >= questions.length ? t('seeResult') : t('nextQ');
+        }
+      }
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.getElementById('lang-label').textContent = state.lang === 'id' ? '🇮🇩 ID | 🇬🇧 EN' : '🇬🇧 EN | 🇮🇩 ID';
+      document.getElementById('title-subtitle').innerHTML = t('titleSub');
+      updateSubjectButtons();
+      document.getElementById('btn-start').textContent = t('startBtn');
+      document.getElementById('stat-label-grades').textContent = t('grades');
+      document.getElementById('stat-label-questions').textContent = t('questions');
+      document.getElementById('stat-label-score').textContent = t('score');
+      document.getElementById('btn-reset').textContent = t('resetBtn');
+      document.getElementById('worlds-heading').textContent = t('worldsHeading');
+      document.getElementById('worlds-subheading').textContent = t('worldsSub');
+      document.getElementById('btn-back-home').textContent = t('back');
+      document.getElementById('btn-back-worlds').textContent = t('backWorlds');
+      document.getElementById('quiz-score-label').textContent = t('score');
+      document.getElementById('res-label-score').textContent = t('score');
+      document.getElementById('res-label-correct').textContent = t('correctLabel');
+      document.getElementById('res-label-best').textContent = t('best');
+      document.getElementById('btn-result-retry').textContent = t('retry');
+      document.getElementById('btn-result-next').textContent = t('nextStage');
+      document.getElementById('btn-result-levels').textContent = t('backLevels');
+      const lblName = document.getElementById('label-player-name');
+      if (lblName) lblName.textContent = t('playerName');
+      const btnCert = document.getElementById('btn-download-cert');
+      if (btnCert) btnCert.textContent = t('downloadCert');
+      const lbH = document.getElementById('lb-heading');
+      if (lbH) lbH.textContent = t('lbHeading');
+      const lbS = document.getElementById('lb-sub');
+      if (lbS) lbS.textContent = t('lbSub');
+      const lbB = document.getElementById('btn-lb-back');
+      if (lbB) lbB.textContent = t('back');
+    }
+
+    function getStageKey(grade, stage, subj = state.subject) {
+      return `${subj}-${grade}-${stage}`;
+    }
+
+    function getStageData(grade, stage, subj = state.subject) {
+      return state.progress[getStageKey(grade, stage, subj)] || { stars: 0, bestScore: 0, passed: false };
+    }
+
+    function isStageUnlocked(grade, stage) {
+      if (state.teacherMode) return true;
+      // Pemain bebas langsung memilih kelas/stage 1-6 (Level 1 di setiap kelas terbuka)
+      if (stage === 1) return true;
+      // Level 2-5 terbuka setelah menyelesaikan level sebelumnya di kelas tersebut
+      return getStageData(grade, stage - 1).passed;
+    }
+
+    function getTotalStats() {
+      let totalScore = 0;
+      let totalDiamonds = 0;
+      ['math', 'english'].forEach(subj => {
+        for (let g = 1; g <= 6; g++) {
+          for (let s = 1; s <= 5; s++) {
+            const d = getStageData(g, s, subj);
+            totalScore += d.bestScore;
+            totalDiamonds += d.stars;
+          }
+        }
+      });
+      return { totalScore, totalDiamonds };
+    }
+
+    function updateHUD() {
+      const { totalScore, totalDiamonds } = getTotalStats();
+      document.getElementById('hud-total-score').textContent = totalScore;
+      document.getElementById('hud-total-diamonds').textContent = `${totalDiamonds}/180`;
+      const bestEl = document.getElementById('title-best-score');
+      if (bestEl) bestEl.textContent = totalScore;
+      document.getElementById('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('teacher-label').textContent = state.teacherMode ? t('teacherOn') : t('teacherOff');
+    }
+
+    // =========================================================
+    // 1. WEB AUDIO API (EFEK SUARA SINTESIS)
+    // =========================================================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'click') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'correct') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'square';
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.09, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.22);
+            o.start(now + i * 0.11);
+            o.stop(now + i * 0.11 + 0.22);
+          });
+        }
+      } catch (e) {
+        // Ignore audio errors safely
+      }
+    }
+
+    // =========================================================
+    // 4. SCREEN NAVIGATION & RENDERING
+    // =========================================================
+    function showScreen(id, bgClass = 'bg-biome-title') {
+      const screens = ['screen-title', 'screen-worlds', 'screen-stages', 'screen-quiz', 'screen-result', 'screen-leaderboard'];
+      screens.forEach(s => {
+        const el = document.getElementById(s);
+        if (s === id) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      document.body.className = `${bgClass} pixel-grid flex flex-col min-h-screen`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      playSound('click');
+      updateHUD();
+      showScreen('screen-title', 'bg-biome-title');
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveProgress();
+      updateHUD();
+      if (state.soundOn) playSound('click');
+    }
+
+    function toggleTeacherMode() {
+      state.teacherMode = !state.teacherMode;
+      playSound('click');
+      updateHUD();
+      if (!document.getElementById('screen-worlds').classList.contains('hidden')) {
+        renderWorlds();
+      } else if (!document.getElementById('screen-stages').classList.contains('hidden')) {
+        renderStages(state.currentGrade);
+      }
+    }
+
+    function getBlockSVG(iconType) {
+      if (iconType === 'grass') {
+        return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#6d4c2f" stroke="#121212" stroke-width="1"/><rect x="1" y="1" width="14" height="5" fill="#5b8c3e" stroke="#121212" stroke-width="1"/></svg>`;
+      }
+      if (iconType === 'oak') {
+        return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#3d6b35" stroke="#121212" stroke-width="1"/><rect x="5" y="9" width="6" height="6" fill="#5c4028" stroke="#121212" stroke-width="0.8"/></svg>`;
+      }
+      if (iconType === 'sand') {
+        return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#e6c473" stroke="#121212" stroke-width="1"/><rect x="4" y="4" width="3" height="2" fill="#c9974b"/><rect x="9" y="10" width="3" height="2" fill="#c9974b"/></svg>`;
+      }
+      if (iconType === 'stone') {
+        return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#7a7a7a" stroke="#121212" stroke-width="1"/><rect x="4" y="5" width="3" height="3" fill="#4deeea"/><rect x="10" y="9" width="2" height="2" fill="#4deeea"/></svg>`;
+      }
+      if (iconType === 'snow') {
+        return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#6c91bf" stroke="#121212" stroke-width="1"/><rect x="1" y="1" width="14" height="5" fill="#f0f9ff" stroke="#121212" stroke-width="1"/></svg>`;
+      }
+      return `<svg class="w-12 h-12" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" fill="#5c1916" stroke="#121212" stroke-width="1"/><rect x="4" y="4" width="8" height="8" fill="#ffd700" opacity="0.85"/></svg>`;
+    }
+
+    function openWorldSelect() {
+      playSound('click');
+      renderWorlds();
+      showScreen('screen-worlds', 'bg-biome-title');
+    }
+
+    function renderWorlds() {
+      const grid = document.getElementById('world-grid');
+      grid.innerHTML = '';
+      WORLDS.forEach(w => {
+        const unlocked = isStageUnlocked(w.grade, 1);
+        let gradeStars = 0;
+        for (let s = 1; s <= 5; s++) gradeStars += getStageData(w.grade, s).stars;
+
+        const btn = document.createElement('button');
+        btn.disabled = !unlocked;
+        btn.onclick = () => openStageSelect(w.grade);
+        btn.className = `mc-btn rounded-xl p-4 text-left flex items-center gap-4 text-white`;
+        btn.style.backgroundColor = unlocked ? w.color : '#4e4e4e';
+        btn.innerHTML = `
+          <div class="shrink-0">${getBlockSVG(w.icon)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-pixel text-xs sm:text-sm mc-text-shadow-sm mb-1">${w.name[state.lang]}</div>
+            <div class="text-xs font-extrabold text-white/90 truncate">${w.biome[state.lang]}</div>
+            <div class="mt-2 flex items-center gap-2">
+              <span class="bg-black/40 px-2 py-0.5 rounded font-pixel text-[9px] text-[#4deeea]">
+                💎 ${gradeStars}/15
+              </span>
+              ${!unlocked ? `<span class="bg-black/50 px-2 py-0.5 rounded font-pixel text-[9px] text-[#ffd700]">${t('locked')}</span>` : ''}
+            </div>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function openStageSelect(grade) {
+      playSound('click');
+      state.currentGrade = grade;
+      const world = WORLDS[grade - 1];
+      document.getElementById('stage-world-title').textContent = world.name[state.lang].toUpperCase();
+      document.getElementById('stage-world-desc').textContent = `${t('biomeLabel')}: ${world.biome[state.lang]}`;
+      renderStages(grade);
+      showScreen('screen-stages', world.bgClass);
+    }
+
+    function renderStages(grade) {
+      const grid = document.getElementById('stage-grid');
+      grid.innerHTML = '';
+      STAGE_META.forEach(meta => {
+        const unlocked = isStageUnlocked(grade, meta.id);
+        const data = getStageData(grade, meta.id);
+        const diamondsHtml = [1, 2, 3].map(i =>
+          `<span class="text-lg ${i <= data.stars ? 'opacity-100' : 'opacity-25 grayscale'}">💎</span>`
+        ).join('');
+
+        const card = document.createElement('button');
+        card.disabled = !unlocked;
+        card.onclick = () => startStage(grade, meta.id);
+        card.className = `mc-btn rounded-xl p-5 text-center flex flex-col items-center justify-between text-white min-h-[200px]`;
+        card.style.backgroundColor = unlocked ? meta.color : '#4e4e4e';
+        card.innerHTML = `
+          <span class="bg-black/40 px-3 py-1 rounded font-pixel text-[9px] text-[#ffd700]">${meta.badge[state.lang]}</span>
+          <div class="my-3">
+            <div class="font-pixel text-xs sm:text-sm mc-text-shadow-sm mb-1.5">${meta.name[state.lang]}</div>
+            <div class="text-xs font-bold text-white/90">${meta.subtitle[state.lang]}</div>
+          </div>
+          <div class="w-full pt-3 border-t-2 border-black/25 flex flex-col items-center gap-1.5">
+            <div>${diamondsHtml}</div>
+            <div class="font-pixel text-[9px] text-white/90">
+              ${unlocked ? `${t('best')}: ${data.bestScore}` : t('unlockHint')}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // 5. QUIZ ENGINE & VISUAL EFFECTS
+    // =========================================================
+    function startStage(grade, stage) {
+      playSound('click');
+      state.currentGrade = grade;
+      state.currentStage = stage;
+      state.qIndex = 0;
+      state.stageScore = 0;
+      state.correctCount = 0;
+      state.hearts = 3;
+      state.streak = 0;
+      state.answered = false;
+
+      const world = WORLDS[grade - 1];
+      showScreen('screen-quiz', world.bgClass);
+      renderQuestion();
+    }
+
+    function renderHearts() {
+      const container = document.getElementById('quiz-hearts');
+      let html = '';
+      for (let i = 1; i <= 3; i++) {
+        const filled = i <= state.hearts;
+        html += `<svg class="w-6 h-6 transition-transform ${filled ? 'scale-100' : 'opacity-30 grayscale scale-90'}" viewBox="0 0 16 16">
+          <path d="M2 5 L4 3 L6 3 L8 5 L10 3 L12 3 L14 5 L14 8 L8 14 L2 8 Z" fill="${filled ? '#e74c3c' : '#555'}" stroke="#121212" stroke-width="1.2"/>
+          ${filled ? '<rect x="4" y="5" width="2" height="2" fill="#ff9999"/>' : ''}
+        </svg>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderQuestion() {
+      const questions = getActiveBank()[state.currentGrade][state.currentStage];
+      const q = questions[state.qIndex];
+      state.answered = false;
+
+      document.getElementById('quiz-badge').textContent = `${WORLDS[state.currentGrade - 1].name[state.lang].toUpperCase()} • ${STAGE_META[state.currentStage - 1].badge[state.lang]}`;
+      document.getElementById('quiz-progress-text').textContent = t('questionOf', state.qIndex + 1, questions.length);
+      document.getElementById('quiz-progress-bar').style.width = `${((state.qIndex + 1) / questions.length) * 100}%`;
+      document.getElementById('quiz-score').textContent = state.stageScore;
+      document.getElementById('quiz-correct-count').textContent = t('correctCount', state.correctCount);
+      document.getElementById('quiz-streak-text').textContent = state.streak >= 2 ? t('streak', state.streak) : '';
+      document.getElementById('quiz-category').textContent = q.cat[state.lang];
+      document.getElementById('quiz-question').textContent = q.q[state.lang];
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      renderHearts();
+
+      const optsContainer = document.getElementById('quiz-options');
+      optsContainer.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      const colors = ['#3a7ca5', '#6a4c93', '#d48c28', '#5b8c3e'];
+
+      q.opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'mc-btn rounded-xl p-4 sm:p-5 text-white font-black text-base sm:text-xl flex items-center gap-3 text-left';
+        btn.style.backgroundColor = colors[idx];
+        btn.dataset.index = idx;
+        btn.onclick = (e) => selectAnswer(idx, e.currentTarget);
+        btn.innerHTML = `
+          <span class="font-pixel text-xs bg-black/35 px-2.5 py-1.5 rounded border-2 border-black/40 shrink-0">${labels[idx]}</span>
+          <span>${opt}</span>
+        `;
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const questions = getActiveBank()[state.currentGrade][state.currentStage];
+      const q = questions[state.qIndex];
+      const isCorrect = idx === q.ans;
+      const buttons = document.querySelectorAll('#quiz-options button');
+
+      buttons.forEach(b => b.disabled = true);
+
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackExp = document.getElementById('feedback-explanation');
+      const card = document.getElementById('quiz-card');
+
+      const rect = btnEl.getBoundingClientRect();
+
+      if (isCorrect) {
+        playSound('correct');
+        state.correctCount++;
+        state.streak++;
+        const bonus = state.streak >= 2 ? 25 : 0;
+        const gained = 100 + bonus;
+        state.stageScore += gained;
+
+        btnEl.style.backgroundColor = '#2ecc71';
+        btnEl.style.filter = 'none';
+        feedbackTitle.textContent = t('correctTitle', gained, bonus);
+        feedbackTitle.className = 'font-pixel text-xs sm:text-sm mb-2 text-[#2ecc71]';
+        spawnScorePopup(rect.left + rect.width / 2, rect.top, `+${gained}`);
+        spawnPixelConfetti(rect.left + rect.width / 2, rect.top + 20);
+      } else {
+        playSound('wrong');
+        state.streak = 0;
+        if (state.hearts > 0) state.hearts--;
+        renderHearts();
+
+        btnEl.style.backgroundColor = '#e74c3c';
+        btnEl.style.filter = 'none';
+        const correctBtn = buttons[q.ans];
+        if (correctBtn) {
+          correctBtn.style.backgroundColor = '#2ecc71';
+          correctBtn.style.filter = 'none';
+        }
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+        feedbackTitle.textContent = t('wrongTitle');
+        feedbackTitle.className = 'font-pixel text-xs sm:text-sm mb-2 text-[#ff6b6b]';
+      }
+
+      document.getElementById('quiz-score').textContent = state.stageScore;
+      document.getElementById('quiz-correct-count').textContent = t('correctCount', state.correctCount);
+      document.getElementById('quiz-streak-text').textContent = state.streak >= 2 ? t('streak', state.streak) : '';
+      feedbackExp.textContent = `${t('expPrefix')} ${q.exp[state.lang]}`;
+      feedbackBox.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('btn-next-question');
+      nextBtn.textContent = state.qIndex + 1 >= questions.length ? t('seeResult') : t('nextQ');
+    }
+
+    function nextQuestion() {
+      playSound('click');
+      const questions = getActiveBank()[state.currentGrade][state.currentStage];
+      if (state.qIndex + 1 < questions.length) {
+        state.qIndex++;
+        renderQuestion();
+      } else {
+        finishStage();
+      }
+    }
+
+    function finishStage() {
+      const totalQ = 5;
+      const passed = state.correctCount >= 4;
+      let stars = 0;
+      if (state.correctCount === 5) stars = 3;
+      else if (state.correctCount === 4) stars = 2;
+      else if (state.correctCount >= 2) stars = 1;
+
+      const key = getStageKey(state.currentGrade, state.currentStage);
+      const prev = getStageData(state.currentGrade, state.currentStage);
+      const newBest = Math.max(prev.bestScore, state.stageScore);
+      const newStars = Math.max(prev.stars, stars);
+      const newPassed = prev.passed || passed;
+
+      state.progress[key] = { stars: newStars, bestScore: newBest, passed: newPassed };
+      saveProgress();
+      updateHUD();
+      if (typeof window.syncOnlineScore === 'function') {
+        const stats = getTotalStats();
+        window.syncOnlineScore(state.playerName || 'Petualang', stats.totalScore, stats.totalDiamonds);
+      }
+
+      const resTitle = document.getElementById('result-title');
+      const resSub = document.getElementById('result-subtitle');
+      const btnNext = document.getElementById('btn-result-next');
+
+      if (passed) {
+        playSound('win');
+        resTitle.textContent = t('stageClear');
+        resSub.textContent = t('stageClearSub');
+        btnNext.disabled = false;
+        spawnPixelConfetti(window.innerWidth / 2, window.innerHeight / 3);
+      } else {
+        resTitle.textContent = t('tryAgain');
+        resSub.textContent = t('tryAgainSub');
+        btnNext.disabled = !state.teacherMode && !newPassed;
+      }
+
+      const starsHtml = [1, 2, 3].map(i =>
+        `<span class="text-4xl sm:text-5xl transition-transform ${i <= stars ? 'animate-pop opacity-100' : 'opacity-25 grayscale'}">💎</span>`
+      ).join('');
+      document.getElementById('result-stars').innerHTML = starsHtml;
+      document.getElementById('result-score').textContent = state.stageScore;
+      document.getElementById('result-accuracy').textContent = `${state.correctCount}/${totalQ}`;
+      document.getElementById('result-best').textContent = newBest;
+
+      const world = WORLDS[state.currentGrade - 1];
+      showScreen('screen-result', world.bgClass);
+    }
+
+    function retryStage() {
+      startStage(state.currentGrade, state.currentStage);
+    }
+
+    function goNextStage() {
+      if (state.currentStage < 5) {
+        startStage(state.currentGrade, state.currentStage + 1);
+      } else if (state.currentGrade < 6) {
+        startStage(state.currentGrade + 1, 1);
+      } else {
+        openWorldSelect();
+      }
+    }
+
+    // =========================================================
+    // 6. PIXEL EFFECTS & MODAL
+    // =========================================================
+    function spawnScorePopup(x, y, text) {
+      const el = document.createElement('div');
+      el.className = 'score-popup font-pixel text-sm sm:text-base text-[#ffd700] mc-text-shadow-sm';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function spawnPixelConfetti(x, y) {
+      const palette = ['#4deeea', '#ffd700', '#5b8c3e', '#2ecc71', '#e74c3c', '#ffffff'];
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'pixel-confetti';
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.backgroundColor = palette[i % palette.length];
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 110;
+        dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--ty', `${Math.sin(angle) * dist + 40}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 950);
+      }
+    }
+
+    function confirmResetProgress() {
+      playSound('click');
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = t('resetTitle');
+      document.getElementById('modal-message').textContent = t('resetMsg');
+      document.getElementById('modal-cancel').textContent = t('cancel');
+      document.getElementById('modal-confirm').textContent = t('yes');
+      document.getElementById('modal-confirm').onclick = () => {
+        state.progress = {};
+        saveProgress();
+        updateHUD();
+        closeModal();
+        playSound('wrong');
+      };
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function openLeaderboard() {
+      playSound('click');
+      showScreen('screen-leaderboard', 'bg-biome-title');
+      if (typeof window.renderOnlineLeaderboard === 'function') {
+        window.renderOnlineLeaderboard();
+      }
+    }
+
+    function downloadCertificate() {
+      playSound('click');
+      const canvas = document.createElement('canvas');
+      canvas.width = 960;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+
+      // Minecraft-themed border & background
+      ctx.fillStyle = '#18141e';
+      ctx.fillRect(0, 0, 960, 600);
+      ctx.fillStyle = '#f3efe6';
+      ctx.fillRect(28, 28, 904, 544);
+      ctx.strokeStyle = '#5b8c3e';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(42, 42, 876, 516);
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(58, 58, 844, 484);
+
+      const playerName = state.playerName || (state.lang === 'en' ? 'Adventurer' : 'Petualang');
+      const worldName = WORLDS[state.currentGrade - 1].name[state.lang];
+      const stageName = STAGE_META[state.currentStage - 1].name[state.lang];
+      const subjectName = state.subject === 'english' ? (state.lang === 'en' ? 'English' : 'Bahasa Inggris') : (state.lang === 'en' ? 'Mathematics' : 'Matematika');
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#3f6629';
+      ctx.font = 'bold 40px sans-serif';
+      ctx.fillText(state.lang === 'en' ? 'CERTIFICATE OF ACHIEVEMENT' : 'SERTIFIKAT PENGHARGAAN', 480, 145);
+
+      ctx.fillStyle = '#4b331e';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(state.lang === 'en' ? 'Presented to:' : 'Diberikan kepada:', 480, 205);
+
+      ctx.fillStyle = '#18141e';
+      ctx.font = 'bold 52px sans-serif';
+      ctx.fillText(playerName, 480, 270);
+
+      ctx.fillStyle = '#4b331e';
+      ctx.font = '24px sans-serif';
+      ctx.fillText(`${subjectName} • ${worldName}`, 480, 330);
+      ctx.fillText(stageName, 480, 368);
+
+      ctx.fillStyle = '#2980b9';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(`${t('score')}: ${state.stageScore}   |   ${t('correctLabel')}: ${state.correctCount}/5`, 480, 435);
+
+      ctx.fillStyle = '#6d4c2f';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(`MathCraft SD • Cambridge Primary • ${new Date().toLocaleDateString()}`, 480, 500);
+
+      const link = document.createElement('a');
+      link.download = `MathCraft-Sertifikat-${playerName.replace(/\s+/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Initialize on load
+    window.onload = function () {
+      loadProgress();
+    };
+  </script>
+
+  <!-- ONLINE REAL-TIME LEADERBOARD (CLOUD SYNC) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mathcraft-sd';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let leaderboardRows = [];
+    let isOnline = false;
+
+    async function initOnline() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          updateLbStatus();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+        isOnline = true;
+
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
+        onSnapshot(colRef, (snapshot) => {
+          leaderboardRows = [];
+          snapshot.forEach((d) => {
+            leaderboardRows.push({ id: d.id, ...d.data() });
+          });
+          leaderboardRows.sort((a, b) => (b.score || 0) - (a.score || 0));
+          updateLbStatus();
+          if (!document.getElementById('screen-leaderboard').classList.contains('hidden')) {
+            window.renderOnlineLeaderboard();
+          }
+        }, () => {
+          isOnline = false;
+          updateLbStatus();
+        });
+      } catch (e) {
+        isOnline = false;
+        updateLbStatus();
+      }
+    }
+
+    function updateLbStatus() {
+      const el = document.getElementById('lb-status');
+      if (!el) return;
+      el.textContent = isOnline ? t('lbOnline') : t('lbOffline');
+    }
+
+    window.syncOnlineScore = async function (name, score, diamonds) {
+      if (!db || !currentUser) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', currentUser.uid);
+        await setDoc(ref, {
+          name: name || 'Petualang',
+          score: Number(score) || 0,
+          diamonds: Number(diamonds) || 0,
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        // Ignore network errors silently
+      }
+    };
+
+    window.renderOnlineLeaderboard = function () {
+      updateLbStatus();
+      const listEl = document.getElementById('lb-list');
+      if (!listEl) return;
+
+      const rows = leaderboardRows.length > 0 ? leaderboardRows : (() => {
+        const stats = getTotalStats();
+        return stats.totalScore > 0 ? [{ name: state.playerName || 'Petualang', score: stats.totalScore, diamonds: stats.totalDiamonds }] : [];
+      })();
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `<div class="text-sm font-bold text-white/80 py-4 text-center">${t('lbEmpty')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.slice(0, 20).map((r, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-[#18141e] border-2 border-[#121212] rounded-lg px-4 py-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-pixel text-xs text-[#ffd700] w-8 shrink-0">${medal}</span>
+              <span class="font-black text-white truncate">${String(r.name || 'Petualang').replace(/[<>]/g, '')}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 font-pixel text-[10px] sm:text-xs">
+              <span class="text-[#4deeea]">💎 ${r.diamonds || 0}</span>
+              <span class="text-[#ffd700]">${r.score || 0}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    initOnline();
+  </script>
+</body>
+</html>
